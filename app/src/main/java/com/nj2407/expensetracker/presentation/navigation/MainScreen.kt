@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -23,9 +24,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.nj2407.expensetracker.presentation.dashboard.DashboardScreen
+import com.nj2407.expensetracker.presentation.viewmodel.ExpenseViewModel
 
 @Composable
-fun MainScreen(rootNavController: NavHostController) {
+fun MainScreen(
+    rootNavController: NavHostController,
+    expenseViewModel: ExpenseViewModel = hiltViewModel()
+) {
 
     // Separate NavController just for the bottom tabs
     // Root controller handles Auth<->Main
@@ -60,7 +66,10 @@ fun MainScreen(rootNavController: NavHostController) {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.Dashboard.route) {
-                DashboardScreen()
+                DashboardScreen(
+                    rootNavController = rootNavController,
+                    viewModel = expenseViewModel
+                )
             }
             composable(Screen.Analytics.route) {
                 AnalyticsScreen()

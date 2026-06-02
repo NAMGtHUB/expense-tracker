@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.nj2407.expensetracker.domain.usecase.auth.SignInUseCase
 import com.nj2407.expensetracker.domain.usecase.auth.SignUpUseCase
 import com.nj2407.expensetracker.domain.repository.AuthRepository
+import com.nj2407.expensetracker.domain.repository.ExpenseRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +17,8 @@ import javax.inject.Inject
 class AuthViewModel @Inject constructor(
     private val signInUseCase: SignInUseCase,
     private val signUpUseCase: SignUpUseCase,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val expenseRepository: ExpenseRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<AuthUiState>(AuthUiState.Idle)
@@ -27,7 +29,11 @@ class AuthViewModel @Inject constructor(
             _uiState.value = AuthUiState.Loading
             val result = signInUseCase(email, password)
             result.fold(
-                onSuccess = { _uiState.value = AuthUiState.Success },
+                onSuccess = { user ->
+                    user?.let { syncData(it.uid) } ?: run {
+                        _uiState.value = AuthUiState.Error("Login failed: User null")
+                    }
+                },
                 onFailure = { _uiState.value = AuthUiState.Error(it.message ?: "Login Failed") }
             )
         }
@@ -38,8 +44,29 @@ class AuthViewModel @Inject constructor(
             _uiState.value = AuthUiState.Loading
             val result = signUpUseCase(email, password)
             result.fold(
-                onSuccess = { _uiState.value = AuthUiState.Success },
+                onSuccess = { user ->
+                    user?.let { syncData(it.uid) } ?: run {
+                        _uiState.value = AuthUiState.Error("Signup failed: User null")
+                    }
+                },
                 onFailure = { _uiState.value = AuthUiState.Error(it.message ?: "Signup Failed") }
+            )
+        }
+    }
+
+    private fun syncData(userId: String) {
+        viewModelScope.launch {
+            // We stay in Loading state while syncing
+            val result = expenseRepository.syncFromFirestore(userId)
+            result.fold(
+                onSuccess = {
+                    _uiState.value = AuthUiState.Success
+                },
+                onFailure = {
+                    // Graceful failure: Proceed to main screen even if sync fails
+                    // In a real app, we'd trigger a snackbar here.
+                    _uiState.value = AuthUiState.Success
+                }
             )
         }
     }

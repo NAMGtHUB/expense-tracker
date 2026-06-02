@@ -10,13 +10,17 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.nj2407.expensetracker.presentation.auth.AuthScreen
+import com.nj2407.expensetracker.presentation.addexpense.AddExpenseScreen
+import com.nj2407.expensetracker.presentation.addexpense.EditExpenseScreen
 import com.nj2407.expensetracker.presentation.viewmodel.AuthViewModel
+import com.nj2407.expensetracker.presentation.viewmodel.ExpenseViewModel
 
 @Composable
 fun AppNavigation(
     navController: NavHostController,
     startDestination: String = Screen.Splash.route,
-    authViewModel: AuthViewModel = hiltViewModel()
+    authViewModel: AuthViewModel = hiltViewModel(),
+    expenseViewModel: ExpenseViewModel = hiltViewModel()
 ) {
     NavHost(
         navController = navController,
@@ -45,7 +49,7 @@ fun AppNavigation(
 
         // ─── Add Expense ──────────────────────────────────
         composable(route = Screen.AddExpense.route) {
-            AddExpenseScreen()
+            AddExpenseScreen(navController = navController, viewModel = expenseViewModel)
         }
 
         // ─── Edit Expense (with argument) ─────────────────
@@ -56,7 +60,11 @@ fun AppNavigation(
             )
         ) { backStackEntry ->
             val expenseId = backStackEntry.arguments?.getString("expenseId") ?: ""
-            EditExpenseScreen(expenseId = expenseId)
+            EditExpenseScreen(
+                navController = navController, 
+                viewModel = expenseViewModel,
+                expenseId = expenseId
+            )
         }
     }
 }

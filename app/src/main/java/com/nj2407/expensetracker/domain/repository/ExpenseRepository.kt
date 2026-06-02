@@ -21,4 +21,7 @@ interface ExpenseRepository {
 
     // Get a single expense by ID
     suspend fun getExpenseById(expenseId: String): Expense?
+
+    // Sync all data from cloud to local
+    suspend fun syncFromFirestore(userId: String): Result<Unit>
 }
