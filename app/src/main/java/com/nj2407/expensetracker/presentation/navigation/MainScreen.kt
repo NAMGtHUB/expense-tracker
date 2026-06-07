@@ -26,6 +26,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nj2407.expensetracker.presentation.dashboard.DashboardScreen
 import com.nj2407.expensetracker.presentation.viewmodel.ExpenseViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.nj2407.expensetracker.presentation.analytics.AnalyticsScreen
+import com.nj2407.expensetracker.presentation.analytics.AnalyticsViewModel
 
 @Composable
 fun MainScreen(
@@ -67,12 +70,18 @@ fun MainScreen(
         ) {
             composable(Screen.Dashboard.route) {
                 DashboardScreen(
-                    rootNavController = rootNavController,
-                    viewModel = expenseViewModel
+                    viewModel = expenseViewModel,
+                    onNavigateToEdit = { expenseId ->
+                        rootNavController.navigate(Screen.EditExpense.createRoute(expenseId))
+                    },
+                    onNavigateToAdd = {
+                        rootNavController.navigate(Screen.AddExpense.route)
+                    }
                 )
             }
             composable(Screen.Analytics.route) {
-                AnalyticsScreen()
+                val viewModel: AnalyticsViewModel = hiltViewModel()
+                AnalyticsScreen(viewModel = viewModel)
             }
             composable(Screen.Settings.route) {
                 SettingsScreen()

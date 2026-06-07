@@ -8,7 +8,7 @@ import com.nj2407.expensetracker.domain.model.Expense
 sealed class ExpenseUiState {
     object Idle : ExpenseUiState()         // nothing happening
     object Loading : ExpenseUiState()      // spinner showing
-    object Success : ExpenseUiState()      // operation completed
+    data class Success(val message: String) : ExpenseUiState()      // operation completed
     data class Error(val message: String) : ExpenseUiState()  // something went wrong
 }
 

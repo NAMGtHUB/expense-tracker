@@ -18,12 +18,12 @@ plugins {
 
 android {
     namespace = "com.nj2407.expensetracker"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.nj2407.expensetracker"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = getGitCommitCount()
         versionName = "1.0.${getGitCommitCount()}"
 

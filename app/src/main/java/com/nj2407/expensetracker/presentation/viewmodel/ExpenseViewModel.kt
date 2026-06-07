@@ -77,7 +77,7 @@ class ExpenseViewModel @Inject constructor(
                 userId = userId
             )
             addExpenseUseCase(expense).fold(
-                onSuccess = { _operationState.value = ExpenseUiState.Success },
+                onSuccess = { _operationState.value = ExpenseUiState.Success("Expense added successfully") },
                 onFailure = { _operationState.value = ExpenseUiState.Error(it.message ?: "Failed to add expense") }
             )
         }
@@ -87,7 +87,7 @@ class ExpenseViewModel @Inject constructor(
         viewModelScope.launch {
             _operationState.value = ExpenseUiState.Loading
             updateExpenseUseCase(expense).fold(
-                onSuccess = { _operationState.value = ExpenseUiState.Success },
+                onSuccess = { _operationState.value = ExpenseUiState.Success("Expense updated successfully") },
                 onFailure = { _operationState.value = ExpenseUiState.Error(it.message ?: "Failed to update expense") }
             )
         }
@@ -97,7 +97,7 @@ class ExpenseViewModel @Inject constructor(
         viewModelScope.launch {
             _operationState.value = ExpenseUiState.Loading
             deleteExpenseUseCase(expenseId).fold(
-                onSuccess = { _operationState.value = ExpenseUiState.Success },
+                onSuccess = { _operationState.value = ExpenseUiState.Success("Expense deleted successfully") },
                 onFailure = { _operationState.value = ExpenseUiState.Error(it.message ?: "Failed to delete expense") }
             )
         }
