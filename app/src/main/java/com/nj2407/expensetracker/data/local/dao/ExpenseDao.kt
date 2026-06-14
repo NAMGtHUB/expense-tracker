@@ -20,4 +20,7 @@ interface ExpenseDao {
 
     @Query("SELECT * FROM expenses WHERE id = :expenseId")
     suspend fun getExpenseById(expenseId: String): ExpenseEntity?
+
+    @Query("DELETE FROM expenses")
+    suspend fun deleteAllExpenses()
 }

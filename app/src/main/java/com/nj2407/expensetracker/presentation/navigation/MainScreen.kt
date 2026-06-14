@@ -24,21 +24,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.nj2407.expensetracker.presentation.dashboard.DashboardScreen
-import com.nj2407.expensetracker.presentation.viewmodel.ExpenseViewModel
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.nj2407.expensetracker.presentation.analytics.AnalyticsScreen
 import com.nj2407.expensetracker.presentation.analytics.AnalyticsViewModel
+import com.nj2407.expensetracker.presentation.dashboard.DashboardScreen
+import com.nj2407.expensetracker.presentation.settings.SettingsScreen
+import com.nj2407.expensetracker.presentation.settings.SettingsViewModel
+import com.nj2407.expensetracker.presentation.viewmodel.ExpenseViewModel
 
 @Composable
-fun MainScreen(
-    rootNavController: NavHostController,
-    expenseViewModel: ExpenseViewModel = hiltViewModel()
-) {
-
-    // Separate NavController just for the bottom tabs
-    // Root controller handles Auth<->Main
-    // This one handles Dashboard/Analytics/Settings
+fun MainScreen(rootNavController: NavHostController) {
     val bottomNavController = rememberNavController()
 
     Scaffold(
@@ -48,8 +42,6 @@ fun MainScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    // Navigate to Add Expense using the ROOT controller
-                    // because AddExpense is outside the bottom nav
                     rootNavController.navigate(Screen.AddExpense.route)
                 },
                 containerColor = MaterialTheme.colorScheme.primary,
@@ -62,17 +54,19 @@ fun MainScreen(
             }
         }
     ) { innerPadding ->
-        // Inner nav graph — only the 3 tab screens
         NavHost(
             navController = bottomNavController,
             startDestination = Screen.Dashboard.route,
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.Dashboard.route) {
+                val viewModel: ExpenseViewModel = hiltViewModel()
                 DashboardScreen(
-                    viewModel = expenseViewModel,
+                    viewModel = viewModel,
                     onNavigateToEdit = { expenseId ->
-                        rootNavController.navigate(Screen.EditExpense.createRoute(expenseId))
+                        rootNavController.navigate(
+                            Screen.EditExpense.createRoute(expenseId)
+                        )
                     },
                     onNavigateToAdd = {
                         rootNavController.navigate(Screen.AddExpense.route)
@@ -84,7 +78,16 @@ fun MainScreen(
                 AnalyticsScreen(viewModel = viewModel)
             }
             composable(Screen.Settings.route) {
-                SettingsScreen()
+                val viewModel: SettingsViewModel = hiltViewModel()
+                SettingsScreen(
+                    viewModel = viewModel,
+                    onLogout = {
+                        // Clear back stack completely, go to auth
+                        rootNavController.navigate(Screen.Auth.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    }
+                )
             }
         }
     }

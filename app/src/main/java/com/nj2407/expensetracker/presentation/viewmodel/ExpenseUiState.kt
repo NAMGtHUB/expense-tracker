@@ -20,3 +20,10 @@ data class ExpenseListState(
     val totalAmount: Double = 0.0,
     val monthlyAmount: Double = 0.0
 )
+
+sealed class InsightState {
+    object Idle : InsightState()
+    object Loading : InsightState()
+    data class Success(val insights: List<String>) : InsightState()
+    data class Error(val message: String) : InsightState()
+}

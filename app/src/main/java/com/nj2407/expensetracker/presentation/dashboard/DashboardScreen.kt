@@ -33,6 +33,7 @@ import com.nj2407.expensetracker.presentation.components.ShimmerSummaryCard
 import com.nj2407.expensetracker.presentation.components.SummaryCardsRow
 import com.nj2407.expensetracker.presentation.viewmodel.ExpenseUiState
 import com.nj2407.expensetracker.presentation.viewmodel.ExpenseViewModel
+import com.nj2407.expensetracker.presentation.viewmodel.InsightState
 import java.util.Calendar
 
 @Composable
@@ -43,6 +44,7 @@ fun DashboardScreen(
 ) {
     val state by viewModel.expenseListState.collectAsStateWithLifecycle()
     val operationState by viewModel.operationState.collectAsStateWithLifecycle()
+    val insightState by viewModel.insightState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val userId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
 
@@ -120,6 +122,27 @@ fun DashboardScreen(
                         )
                     )
                 }
+            }
+
+            // ── AI Insights ───────────────────────────────────
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                InsightCard(
+                    insightState = insightState,
+                    onRefresh = {
+                        // Build category totals from current expenses
+                        val categoryTotals = state.expenses
+                            .groupBy { it.category }
+                            .mapValues { (_, expenses) ->
+                                expenses.sumOf { it.amount }
+                            }
+                        viewModel.loadInsights(
+                            categoryTotals = categoryTotals,
+                            monthlyTotal = state.monthlyAmount
+                        )
+                    }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
             }
 
             // ── Recent Expenses Header ─────────────────────────

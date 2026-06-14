@@ -27,4 +27,8 @@ class AuthRepositoryImpl @Inject constructor(
     override fun isUserLoggedIn(): Boolean {
         return authService.isUserLoggedIn()
     }
+
+    override suspend fun sendPasswordResetEmail(email: String): Result<Unit> {
+        return authService.sendPasswordResetEmail(email)
+    }
 }

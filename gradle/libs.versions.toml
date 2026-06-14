@@ -27,9 +27,13 @@ firebaseBom = "34.13.0"
 
 # Retrofit (HTTP client)
 retrofit = "2.11.0"
+okhttp = "4.12.0"
 
 # Coroutines
 coroutines = "1.10.2"
+
+# DataStore
+datastore = "1.2.1"
 
 # Charts
 vico = "3.1.0"
@@ -80,10 +84,14 @@ firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore
 # Retrofit + JSON
 retrofit-core = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit-gson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit" }
+okhttp-logging = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
 
 # Coroutines
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "coroutines" }
+
+# DataStore
+datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 
 # Charts (Vico)
 vico-compose = { group = "com.patrykandpatrick.vico", name = "compose", version.ref = "vico" }

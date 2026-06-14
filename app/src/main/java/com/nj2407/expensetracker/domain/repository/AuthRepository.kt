@@ -8,4 +8,5 @@ interface AuthRepository {
     fun signOut()
     fun getCurrentUser(): FirebaseUser?
     fun isUserLoggedIn(): Boolean
+    suspend fun sendPasswordResetEmail(email: String): Result<Unit>
 }

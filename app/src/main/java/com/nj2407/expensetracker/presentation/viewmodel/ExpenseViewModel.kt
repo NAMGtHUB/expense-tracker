@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
+import com.nj2407.expensetracker.data.repository.InsightsRepository
 import com.nj2407.expensetracker.domain.model.Category
 import com.nj2407.expensetracker.domain.model.Expense
 import com.nj2407.expensetracker.domain.usecase.*
@@ -19,6 +20,7 @@ class ExpenseViewModel @Inject constructor(
     private val addExpenseUseCase: AddExpenseUseCase,
     private val updateExpenseUseCase: UpdateExpenseUseCase,
     private val deleteExpenseUseCase: DeleteExpenseUseCase,
+    private val insightsRepository: InsightsRepository,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -30,6 +32,9 @@ class ExpenseViewModel @Inject constructor(
 
     private val _selectedExpense = MutableStateFlow<Expense?>(null)
     val selectedExpense: StateFlow<Expense?> = _selectedExpense.asStateFlow()
+
+    private val _insightState = MutableStateFlow<InsightState>(InsightState.Idle)
+    val insightState: StateFlow<InsightState> = _insightState.asStateFlow()
 
     fun loadExpenses(userId: String) {
         _expenseListState.update { it.copy(isLoading = true) }
@@ -109,6 +114,26 @@ class ExpenseViewModel @Inject constructor(
 
     fun clearOperationState() {
         _operationState.value = ExpenseUiState.Idle
+    }
+
+    fun loadInsights(categoryTotals: Map<String, Double>, monthlyTotal: Double) {
+        if (categoryTotals.isEmpty() || monthlyTotal == 0.0) {
+            _insightState.value = InsightState.Error("Add some expenses first")
+            return
+        }
+        viewModelScope.launch {
+            _insightState.value = InsightState.Loading
+            val result = insightsRepository.getSpendingInsights(
+                categoryTotals = categoryTotals,
+                monthlyTotal = monthlyTotal
+            )
+            _insightState.value = result.fold(
+                onSuccess = { InsightState.Success(it) },
+                onFailure = { InsightState.Error(
+                    it.message ?: "Something went wrong"
+                )}
+            )
+        }
     }
 
     fun getCurrentUserId(): String {

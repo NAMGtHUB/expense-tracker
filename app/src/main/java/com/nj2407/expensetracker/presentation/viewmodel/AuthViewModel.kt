@@ -27,7 +27,7 @@ class AuthViewModel @Inject constructor(
     fun signIn(email: String, password: String) {
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
-            val result = signInUseCase(email, password)
+            val result = signInUseCase(email.trim(), password.trim())
             result.fold(
                 onSuccess = { user ->
                     user?.let { syncData(it.uid) } ?: run {
@@ -42,7 +42,7 @@ class AuthViewModel @Inject constructor(
     fun signUp(email: String, password: String) {
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
-            val result = signUpUseCase(email, password)
+            val result = signUpUseCase(email.trim(), password.trim())
             result.fold(
                 onSuccess = { user ->
                     user?.let { syncData(it.uid) } ?: run {
@@ -78,11 +78,27 @@ class AuthViewModel @Inject constructor(
     fun isUserLoggedIn(): Boolean {
         return authRepository.isUserLoggedIn()
     }
+
+    fun sendPasswordResetEmail(email: String) {
+        if (email.isBlank()) {
+            _uiState.value = AuthUiState.Error("Please enter your email")
+            return
+        }
+        viewModelScope.launch {
+            _uiState.value = AuthUiState.Loading
+            val result = authRepository.sendPasswordResetEmail(email.trim())
+            result.fold(
+                onSuccess = { _uiState.value = AuthUiState.PasswordResetSent },
+                onFailure = { _uiState.value = AuthUiState.Error(it.message ?: "Failed to send reset email") }
+            )
+        }
+    }
 }
 
 sealed class AuthUiState {
     object Idle : AuthUiState()
     object Loading : AuthUiState()
     object Success : AuthUiState()
+    object PasswordResetSent : AuthUiState()
     data class Error(val message: String) : AuthUiState()
 }

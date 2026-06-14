@@ -1,4 +1,12 @@
 import java.io.ByteArrayOutputStream
+import java.util.Properties
+
+val properties = Properties().apply {
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        load(localPropertiesFile.inputStream())
+    }
+}
 
 fun getGitCommitCount(): Int {
     return try {
@@ -28,6 +36,12 @@ android {
         versionName = "1.0.${getGitCommitCount()}"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField(
+            "String",
+            "GEMINI_API_KEY",
+            "\"${properties["GEMINI_API_KEY"] ?: ""}\""
+        )
     }
 
     buildTypes {
@@ -47,6 +61,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -89,10 +104,14 @@ dependencies {
     // Retrofit
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.gson)
+    implementation(libs.okhttp.logging)
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
+
+    // DataStore
+    implementation(libs.datastore.preferences)
 
     // Charts
     implementation(libs.vico.compose)
