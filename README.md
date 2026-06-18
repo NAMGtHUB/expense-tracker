@@ -27,24 +27,6 @@ The app follows **Clean Architecture** combined with **MVVM** and **MVI-lite** (
 - **Networking**: Retrofit + OkHttp
 - **Concurrency**: Kotlin Coroutines & Flow
 
-## 🛠️ Setup Instructions
-
-1.  **Clone the repository**:
-    ```bash
-    git clone https://github.com/your-username/ExpenseTracker.git
-    ```
-2.  **Firebase Setup**:
-    -   Create a project in [Firebase Console](https://console.firebase.google.com/).
-    -   Add an Android app with package name `com.nj2407.expensetracker`.
-    -   Download `google-services.json` and place it in the `app/` directory.
-3.  **Gemini AI Setup**:
-    -   Get an API key from [Google AI Studio](https://aistudio.google.com/).
-    -   Open `local.properties` and add:
-        ```properties
-        GEMINI_API_KEY=your_actual_key_here
-        ```
-4.  **Run**: Open in Android Studio and click **Run**.
-
 ## 📸 Screenshots
 
 [Add screenshots here]
