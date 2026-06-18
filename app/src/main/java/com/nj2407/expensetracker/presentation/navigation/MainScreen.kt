@@ -2,7 +2,9 @@
 
 package com.nj2407.expensetracker.presentation.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
@@ -39,6 +41,7 @@ fun MainScreen(rootNavController: NavHostController) {
         bottomBar = {
             AppBottomNavigationBar(navController = bottomNavController)
         },
+        contentWindowInsets = WindowInsets.statusBars,
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {

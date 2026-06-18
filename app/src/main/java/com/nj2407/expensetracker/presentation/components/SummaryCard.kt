@@ -1,7 +1,5 @@
 package com.nj2407.expensetracker.presentation.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,13 +35,6 @@ fun SummaryCard(
     contentColor: Color,
     modifier: Modifier = Modifier
 ) {
-    // Smoothly animate amount changes
-    val animatedAmount by animateFloatAsState(
-        targetValue = amount.toFloat(),
-        animationSpec = tween(durationMillis = 600),
-        label = "amount_anim"
-    )
-
     ElevatedCard(
         modifier = modifier,
         colors = CardDefaults.elevatedCardColors(
@@ -68,14 +58,16 @@ fun SummaryCard(
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = formatAmount(animatedAmount.toDouble()),
+            
+            AnimatedCounter(
+                targetAmount = amount,
                 style = MaterialTheme.typography.displaySmall.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = MaterialTheme.typography.headlineSmall.fontSize
                 ),
                 color = contentColor
             )
+
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = subtitle,

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -11,8 +12,11 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -31,14 +35,20 @@ fun AddExpenseScreen(
     navController: NavController,
     viewModel: ExpenseViewModel
 ) {
-    var title by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf(Category.OTHER) }
-    var selectedDate by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var notes by remember { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
+
+    var title by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var selectedCategoryName by rememberSaveable { mutableStateOf(Category.OTHER.name) }
+    var selectedDate by rememberSaveable { mutableLongStateOf(System.currentTimeMillis()) }
+    var notes by rememberSaveable { mutableStateOf("") }
     
-    var titleError by remember { mutableStateOf(false) }
-    var amountError by remember { mutableStateOf(false) }
+    var titleError by rememberSaveable { mutableStateOf(false) }
+    var amountError by rememberSaveable { mutableStateOf(false) }
+
+    val selectedCategory = remember(selectedCategoryName) {
+        Category.valueOf(selectedCategoryName)
+    }
 
     val operationState by viewModel.operationState.collectAsStateWithLifecycle()
     val dateFormat = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
@@ -101,6 +111,7 @@ fun AddExpenseScreen(
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
+                .imePadding()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -115,7 +126,10 @@ fun AddExpenseScreen(
                 isError = titleError,
                 supportingText = if (titleError) { { Text("Title is required") } } else null,
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                keyboardActions = KeyboardActions(
+                    onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                )
             )
 
             OutlinedTextField(
@@ -134,6 +148,9 @@ fun AddExpenseScreen(
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { focusManager.moveFocus(FocusDirection.Down) }
                 )
             )
 
@@ -146,7 +163,7 @@ fun AddExpenseScreen(
                     CategoryChip(
                         category = category,
                         isSelected = selectedCategory == category,
-                        onClick = { selectedCategory = category }
+                        onClick = { selectedCategoryName = category.name }
                     )
                 }
             }
@@ -170,7 +187,10 @@ fun AddExpenseScreen(
                 label = { Text("Notes (optional)") },
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 3,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done)
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(
+                    onDone = { focusManager.clearFocus() }
+                )
             )
 
             if (operationState is ExpenseUiState.Error) {

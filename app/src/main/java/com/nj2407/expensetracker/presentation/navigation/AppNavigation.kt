@@ -2,6 +2,11 @@
 
 package com.nj2407.expensetracker.presentation.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -14,6 +19,26 @@ import com.nj2407.expensetracker.presentation.addexpense.AddExpenseScreen
 import com.nj2407.expensetracker.presentation.addexpense.EditExpenseScreen
 import com.nj2407.expensetracker.presentation.viewmodel.AuthViewModel
 import com.nj2407.expensetracker.presentation.viewmodel.ExpenseViewModel
+
+private val enterTransition = slideInHorizontally(
+    initialOffsetX = { 300 },
+    animationSpec = tween(300)
+) + fadeIn(animationSpec = tween(300))
+
+private val exitTransition = slideOutHorizontally(
+    targetOffsetX = { -300 },
+    animationSpec = tween(300)
+) + fadeOut(animationSpec = tween(300))
+
+private val popEnterTransition = slideInHorizontally(
+    initialOffsetX = { -300 },
+    animationSpec = tween(300)
+) + fadeIn(animationSpec = tween(300))
+
+private val popExitTransition = slideOutHorizontally(
+    targetOffsetX = { 300 },
+    animationSpec = tween(300)
+) + fadeOut(animationSpec = tween(300))
 
 @Composable
 fun AppNavigation(
@@ -32,7 +57,13 @@ fun AppNavigation(
         }
 
         // ─── Auth ─────────────────────────────────────────
-        composable(route = Screen.Auth.route) {
+        composable(
+            route = Screen.Auth.route,
+            enterTransition = { enterTransition },
+            exitTransition = { exitTransition },
+            popEnterTransition = { popEnterTransition },
+            popExitTransition = { popExitTransition }
+        ) {
             AuthScreen(
                 onAuthSuccess = {
                     navController.navigate("main") {
@@ -43,12 +74,24 @@ fun AppNavigation(
         }
 
         // ─── Main (with bottom nav) ───────────────────────
-        composable(route = "main") {
+        composable(
+            route = "main",
+            enterTransition = { enterTransition },
+            exitTransition = { exitTransition },
+            popEnterTransition = { popEnterTransition },
+            popExitTransition = { popExitTransition }
+        ) {
             MainScreen(rootNavController = navController)
         }
 
         // ─── Add Expense ──────────────────────────────────
-        composable(route = Screen.AddExpense.route) {
+        composable(
+            route = Screen.AddExpense.route,
+            enterTransition = { enterTransition },
+            exitTransition = { exitTransition },
+            popEnterTransition = { popEnterTransition },
+            popExitTransition = { popExitTransition }
+        ) {
             AddExpenseScreen(navController = navController, viewModel = expenseViewModel)
         }
 
@@ -57,7 +100,11 @@ fun AppNavigation(
             route = Screen.EditExpense.route,
             arguments = listOf(
                 navArgument("expenseId") { type = NavType.StringType }
-            )
+            ),
+            enterTransition = { enterTransition },
+            exitTransition = { exitTransition },
+            popEnterTransition = { popEnterTransition },
+            popExitTransition = { popExitTransition }
         ) { backStackEntry ->
             val expenseId = backStackEntry.arguments?.getString("expenseId") ?: ""
             EditExpenseScreen(
