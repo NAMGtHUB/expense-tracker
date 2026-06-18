@@ -8,6 +8,13 @@ val properties = Properties().apply {
     }
 }
 
+val keystoreProperties = Properties().apply {
+    val keystorePropertiesFile = rootProject.file("keystore.properties")
+    if (keystorePropertiesFile.exists()) {
+        load(keystorePropertiesFile.inputStream())
+    }
+}
+
 fun getGitCommitCount(): Int {
     return try {
         val process = Runtime.getRuntime().exec("git rev-list --count HEAD")
@@ -44,9 +51,23 @@ android {
         )
     }
 
+    signingConfigs {
+        create("release") {
+            val storeFileDir = keystoreProperties["storeFile"] as? String
+            if (storeFileDir != null) {
+                storeFile = file(storeFileDir)
+                storePassword = keystoreProperties["storePassword"] as String
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
