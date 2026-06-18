@@ -29,7 +29,9 @@ The app follows **Clean Architecture** combined with **MVVM** and **MVI-lite** (
 
 ## 📸 Screenshots
 
-[Add screenshots here]
+<img width="1080" height="2174" alt="Screenshot_20260618_160612_Expense Tracker" src="https://github.com/user-attachments/assets/653b7c58-1f9f-4e53-b786-d915a3258757" />
+<img width="1080" height="2145" alt="Screenshot_20260618_160629_Expense Tracker" src="https://github.com/user-attachments/assets/7f25e064-293d-4e6f-bd72-0ad1da62b599" />
+
 
 ## 📂 Folder Structure
 
