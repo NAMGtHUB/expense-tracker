@@ -48,6 +48,7 @@ import com.nj2407.expensetracker.domain.model.Category
 import com.nj2407.expensetracker.domain.model.Expense
 import com.nj2407.expensetracker.presentation.theme.extendedColors
 import kotlinx.coroutines.launch
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -67,7 +68,6 @@ fun ExpenseCard(
             if (value == SwipeToDismissBoxValue.EndToStart) {
                 showDeleteDialog = true
             }
-            // Return false so item doesn't dismiss until confirmed
             false
         }
     )
@@ -125,8 +125,8 @@ fun ExpenseCard(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .clip(RoundedCornerShape(18.dp))
                     .background(color),
                 contentAlignment = Alignment.CenterEnd
             ) {
@@ -142,31 +142,44 @@ fun ExpenseCard(
         ElevatedCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+                .padding(horizontal = 16.dp, vertical = 6.dp),
             colors = CardDefaults.elevatedCardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             ),
+            shape = RoundedCornerShape(18.dp),
             elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
         ) {
             Row(
                 modifier = Modifier.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Category circle
+                // Category color accent line
                 val categoryColor = getCategoryColor(
                     expense.category,
                     MaterialTheme.extendedColors
                 )
+                
+                Box(
+                    modifier = Modifier
+                        .width(4.dp)
+                        .height(52.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(categoryColor)
+                )
+                
+                Spacer(modifier = Modifier.width(12.dp))
+
+                // Category circle
                 val categoryIcon = getCategoryIcon(expense.category)
 
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(52.dp)
                         .clip(CircleShape)
                         .background(categoryColor.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = categoryIcon, fontSize = 22.sp)
+                    Text(text = categoryIcon, fontSize = 24.sp)
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
@@ -202,16 +215,6 @@ fun ExpenseCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    if (expense.notes.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = expense.notes,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
                 }
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -219,8 +222,8 @@ fun ExpenseCard(
                 // Right side
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "- ${formatAmount(expense.amount)}",
-                        style = MaterialTheme.typography.titleMedium.copy(
+                        text = "- ${formatAmountLocal(expense.amount)}",
+                        style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold
                         ),
                         color = MaterialTheme.extendedColors.expense
@@ -271,4 +274,9 @@ fun getCategoryIcon(category: String): String {
 fun formatDate(timestamp: Long): String {
     return SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
         .format(Date(timestamp))
+}
+
+private fun formatAmountLocal(amount: Double): String {
+    val format = NumberFormat.getCurrencyInstance(Locale("en", "IN"))
+    return format.format(amount)
 }

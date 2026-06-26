@@ -3,23 +3,11 @@ package com.nj2407.expensetracker.presentation.dashboard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,20 +18,23 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.firebase.auth.FirebaseAuth
+import com.nj2407.expensetracker.presentation.components.BalanceHeroCard
 import com.nj2407.expensetracker.presentation.components.EmptyExpenseState
 import com.nj2407.expensetracker.presentation.components.ExpenseCard
 import com.nj2407.expensetracker.presentation.components.ShimmerExpenseCard
 import com.nj2407.expensetracker.presentation.components.ShimmerSummaryCard
-import com.nj2407.expensetracker.presentation.components.SummaryCardsRow
 import com.nj2407.expensetracker.presentation.viewmodel.ExpenseUiState
 import com.nj2407.expensetracker.presentation.viewmodel.ExpenseViewModel
 import com.nj2407.expensetracker.presentation.viewmodel.InsightState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.Calendar
+import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -106,45 +97,68 @@ fun DashboardScreen(
                 modifier = Modifier.fillMaxSize()
             ) {
 
-                // ── Greeting ──────────────────────────────────────
+                // ── Greeting Header ──────────────────────────────
                 item {
-                    Text(
-                        text = getGreeting(),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(
-                            start = 16.dp, end = 16.dp, top = 24.dp
+                    Column(
+                        modifier = Modifier
+                            .padding(start = 20.dp, top = 28.dp, end = 20.dp, bottom = 12.dp)
+                    ) {
+                        Text(
+                            text = getGreeting(),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    )
-                    Text(
-                        text = "Here's your spending summary",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(
-                            horizontal = 16.dp, vertical = 4.dp
+                        Text(
+                            text = "Naman",
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
+                        val currentDate = remember {
+                            SimpleDateFormat("EEEE, dd MMMM yyyy", Locale.getDefault()).format(Date())
+                        }
+                        Text(
+                            text = currentDate,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                // ── Balance Hero Card ─────────────────────────────
+                item {
+                    BalanceHeroCard(
+                        totalAmount = state.totalAmount,
+                        monthlyAmount = state.monthlyAmount,
+                        expenseCount = state.expenses.size,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                     )
                 }
 
-                // ── Summary Cards ─────────────────────────────────
+                // ── Quick Stats Row ───────────────────────────────
                 item {
-                    if (state.isLoading) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 16.dp)
-                        ) {
-                            ShimmerSummaryCard(modifier = Modifier.weight(1f))
-                            Spacer(modifier = Modifier.padding(horizontal = 6.dp))
-                            ShimmerSummaryCard(modifier = Modifier.weight(1f))
-                        }
-                    } else {
-                        SummaryCardsRow(
-                            totalAmount = state.totalAmount,
-                            monthlyAmount = state.monthlyAmount,
-                            modifier = Modifier.padding(
-                                horizontal = 16.dp, vertical = 16.dp
-                            )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        QuickStatCard(
+                            label = "Expenses",
+                            value = "${state.expenses.size} items",
+                            valueColor = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        QuickStatCard(
+                            label = "Highest",
+                            value = formatAmountLocal(state.expenses.maxOfOrNull { it.amount } ?: 0.0),
+                            valueColor = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.weight(1f)
+                        )
+                        QuickStatCard(
+                            label = "Categories",
+                            value = state.expenses.map { it.category }.distinct().size.toString(),
+                            valueColor = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
@@ -155,7 +169,6 @@ fun DashboardScreen(
                     InsightCard(
                         insightState = insightState,
                         onRefresh = {
-                            // Build category totals from current expenses
                             val categoryTotals = state.expenses
                                 .groupBy { it.category }
                                 .mapValues { (_, expenses) ->
@@ -175,7 +188,7 @@ fun DashboardScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
+                            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -190,7 +203,6 @@ fun DashboardScreen(
                             }
                         }
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
                 }
 
                 // ── Content ───────────────────────────────────────
@@ -229,6 +241,47 @@ fun DashboardScreen(
             }
         }
     }
+}
+
+@Composable
+private fun QuickStatCard(
+    label: String,
+    value: String,
+    valueColor: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier
+) {
+    ElevatedCard(
+        modifier = modifier.height(80.dp),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = valueColor,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+private fun formatAmountLocal(amount: Double): String {
+    val format = NumberFormat.getCurrencyInstance(Locale("en", "IN"))
+    return format.format(amount)
 }
 
 fun getGreeting(): String {

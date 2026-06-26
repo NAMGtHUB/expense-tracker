@@ -49,13 +49,14 @@ fun EmptyExpenseState(
             Text(text = "📊", fontSize = 80.sp)
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "No expenses yet",
+                text = "Your financial journey starts here.",
                 style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Start tracking your spending\nby adding your first expense",
+                text = "Track your spending, understand your habits.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center

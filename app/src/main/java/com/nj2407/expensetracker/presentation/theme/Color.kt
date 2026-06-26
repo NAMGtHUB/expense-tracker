@@ -2,71 +2,62 @@ package com.nj2407.expensetracker.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Primary: Deep Indigo
-val PrimaryLight = Color(0xFF4F46E5)
+// ─── Light Mode Palette ───────────────────────────────────────
+val PrimaryLight = Color(0xFF7C4DFF)        // Violet
 val OnPrimaryLight = Color(0xFFFFFFFF)
-val PrimaryContainerLight = Color(0xFFE0E7FF)
-val OnPrimaryContainerLight = Color(0xFF1E1B4B)
+val PrimaryContainerLight = Color(0xFFEDE7FF) // Accent
+val OnPrimaryContainerLight = Color(0xFF21005D)
 
-val PrimaryDark = Color(0xFF818CF8)
-val OnPrimaryDark = Color(0xFF1E1B4B)
-val PrimaryContainerDark = Color(0xFF3730A3)
-val OnPrimaryContainerDark = Color(0xFFE0E7FF)
-
-// Secondary: Emerald Green
-val SecondaryLight = Color(0xFF10B981)
+val SecondaryLight = Color(0xFFB388FF)      // Light Violet
 val OnSecondaryLight = Color(0xFFFFFFFF)
-val SecondaryContainerLight = Color(0xFFD1FAE5)
-val OnSecondaryContainerLight = Color(0xFF064E3B)
+val SecondaryContainerLight = Color(0xFFF3E5F5)
+val OnSecondaryContainerLight = Color(0xFF1D0035)
 
-val SecondaryDark = Color(0xFF34D399)
-val OnSecondaryDark = Color(0xFF064E3B)
-val SecondaryContainerDark = Color(0xFF065F46)
-val OnSecondaryContainerDark = Color(0xFFD1FAE5)
+val BackgroundLight = Color(0xFFFAFAFC)
+val OnBackgroundLight = Color(0xFF111111)
 
-// Tertiary: Amber
-val TertiaryLight = Color(0xFFF59E0B)
-val OnTertiaryLight = Color(0xFFFFFFFF)
-val TertiaryContainerLight = Color(0xFFFEF3C7)
-val OnTertiaryContainerLight = Color(0xFF78350F)
-
-val TertiaryDark = Color(0xFFFBBF24)
-val OnTertiaryDark = Color(0xFF78350F)
-val TertiaryContainerDark = Color(0xFF92400E)
-val OnTertiaryContainerDark = Color(0xFFFEF3C7)
-
-// Error: Red
-val ErrorLight = Color(0xFFEF4444)
-val OnErrorLight = Color(0xFFFFFFFF)
-val ErrorContainerLight = Color(0xFFFEE2E2)
-val OnErrorContainerLight = Color(0xFF7F1D1D)
-
-val ErrorDark = Color(0xFFF87171)
-val OnErrorDark = Color(0xFF7F1D1D)
-val ErrorContainerDark = Color(0xFF991B1B)
-val OnErrorContainerDark = Color(0xFFFEE2E2)
-
-// Backgrounds
-val BackgroundLight = Color(0xFFF8F9FF)
-val OnBackgroundLight = Color(0xFF0F0F1A)
 val SurfaceLight = Color(0xFFFFFFFF)
-val OnSurfaceLight = Color(0xFF0F0F1A)
+val OnSurfaceLight = Color(0xFF111111)
 
-val BackgroundDark = Color(0xFF0F0F1A)
-val OnBackgroundDark = Color(0xFFF8F9FF)
-val SurfaceDark = Color(0xFF1A1A2E)
-val OnSurfaceDark = Color(0xFFF8F9FF)
+val SurfaceVariantLight = Color(0xFFF5F3FF)
+val OnSurfaceVariantLight = Color(0xFF666666)
 
-// Category Colors
-val CategoryFood = Color(0xFFEF4444)
-val CategoryTransport = Color(0xFF3B82F6)
-val CategoryShopping = Color(0xFFF59E0B)
-val CategoryEntertainment = Color(0xFF8B5CF6)
-val CategoryHealth = Color(0xFF10B981)
-val CategoryBills = Color(0xFF6366F1)
-val CategoryEducation = Color(0xFF14B8A6)
-val CategoryOther = Color(0xFF94A3B8)
+val OutlineLight = Color(0xFFE8E8E8)
 
-// Semantic Colors
-val IncomeGreen = Color(0xFF22C55E)
-val ExpenseRed = Color(0xFFEF4444)
+// ─── Dark Mode Palette ────────────────────────────────────────
+val PrimaryDark = Color(0xFF9D7BFF)
+val OnPrimaryDark = Color(0xFF1D005D)
+val PrimaryContainerDark = Color(0xFF311B92)
+val OnPrimaryContainerDark = Color(0xFFEDE7FF)
+
+val SecondaryDark = Color(0xFFB89CFF)
+val OnSecondaryDark = Color(0xFF1D0035)
+
+val BackgroundDark = Color(0xFF0A0A0F)
+val OnBackgroundDark = Color(0xFFFFFFFF)
+
+val SurfaceDark = Color(0xFF15151E)
+val OnSurfaceDark = Color(0xFFFFFFFF)
+
+val SurfaceVariantDark = Color(0xFF1E1E2A)
+val OnSurfaceVariantDark = Color(0xFFA1A1AA)
+
+val OutlineDark = Color(0xFF2D2D3A)
+
+// ─── Semantic & Category Colors ────────────────────────────────
+val SuccessGreen = Color(0xFF4CAF50)
+val ErrorRed = Color(0xFFFF5252)
+val WarningAmber = Color(0xFFFFB300)
+
+val IncomeGreen = Color(0xFF22C55E) // Kept as-is
+val ExpenseRed = Color(0xFFEF4444)  // Kept as-is
+
+// Updated Category Colors
+val CategoryFood = Color(0xFFFF8C42)        // Soft Orange
+val CategoryTransport = Color(0xFF42A5F5)   // Sky Blue
+val CategoryShopping = Color(0xFFEC407A)    // Pink
+val CategoryEntertainment = Color(0xFFAB47BC) // Purple
+val CategoryHealth = Color(0xFFEF5350)      // Red
+val CategoryBills = Color(0xFFFF7043)       // Deep Orange
+val CategoryEducation = Color(0xFF26A69A)   // Teal
+val CategoryOther = Color(0xFF78909C)       // Blue Grey
