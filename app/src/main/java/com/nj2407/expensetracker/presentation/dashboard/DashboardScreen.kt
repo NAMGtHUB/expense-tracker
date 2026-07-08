@@ -3,10 +3,13 @@ package com.nj2407.expensetracker.presentation.dashboard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -20,16 +23,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.firebase.auth.FirebaseAuth
 import com.nj2407.expensetracker.presentation.components.BalanceHeroCard
 import com.nj2407.expensetracker.presentation.components.EmptyExpenseState
 import com.nj2407.expensetracker.presentation.components.ExpenseCard
 import com.nj2407.expensetracker.presentation.components.ShimmerExpenseCard
-import com.nj2407.expensetracker.presentation.components.ShimmerSummaryCard
 import com.nj2407.expensetracker.presentation.viewmodel.ExpenseUiState
 import com.nj2407.expensetracker.presentation.viewmodel.ExpenseViewModel
 import com.nj2407.expensetracker.presentation.viewmodel.InsightState
+import com.nj2407.expensetracker.presentation.settings.SettingsViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
@@ -47,9 +50,41 @@ fun DashboardScreen(
     val operationState by viewModel.operationState.collectAsStateWithLifecycle()
     val insightState by viewModel.insightState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val userId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
     val scope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
+
+    val settingsViewModel: SettingsViewModel = hiltViewModel()
+    val monthlyBudget by settingsViewModel.monthlyBudget.collectAsStateWithLifecycle()
+
+    var selectedMonth by remember {
+        mutableStateOf(Calendar.getInstance().get(Calendar.MONTH))
+    }
+    var selectedYear by remember {
+        mutableStateOf(Calendar.getInstance().get(Calendar.YEAR))
+    }
+    var showMonthPicker by remember { mutableStateOf(false) }
+
+    val monthOptions: List<Pair<Int, Int>> = remember {
+        buildList {
+            val cal = Calendar.getInstance()
+            repeat(12) {
+                add(Pair(cal.get(Calendar.MONTH), cal.get(Calendar.YEAR)))
+                cal.add(Calendar.MONTH, -1)
+            }
+        }.reversed()
+    }
+
+    val filteredExpenses = remember(state.expenses, selectedMonth, selectedYear) {
+        state.expenses.filter { expense ->
+            val cal = Calendar.getInstance().apply {
+                timeInMillis = expense.date
+            }
+            cal.get(Calendar.MONTH) == selectedMonth &&
+                    cal.get(Calendar.YEAR) == selectedYear
+        }
+    }
+
+    val userId = viewModel.getCurrentUserId()
 
     // Load expenses once
     LaunchedEffect(userId) {
@@ -99,37 +134,105 @@ fun DashboardScreen(
 
                 // ── Greeting Header ──────────────────────────────
                 item {
-                    Column(
+                    Row(
                         modifier = Modifier
-                            .padding(start = 20.dp, top = 28.dp, end = 20.dp, bottom = 12.dp)
+                            .fillMaxWidth()
+                            .padding(start = 20.dp, top = 28.dp, end = 20.dp, bottom = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = getGreeting(),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = "Naman",
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        val currentDate = remember {
-                            SimpleDateFormat("EEEE, dd MMMM yyyy", Locale.getDefault()).format(Date())
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = getGreeting(),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = viewModel.getCurrentUserName(),
+                                style = MaterialTheme.typography.headlineLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            val currentDate = remember {
+                                SimpleDateFormat("EEEE, dd MMMM yyyy", Locale.getDefault()).format(Date())
+                            }
+                            Text(
+                                text = currentDate,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                        Text(
-                            text = currentDate,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+
+                        Box {
+                            OutlinedCard(
+                                onClick = { showMonthPicker = true },
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp,
+                                    MaterialTheme.colorScheme.outline.copy(alpha=0.5f))
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                ) {
+                                    Text(
+                                        text = SimpleDateFormat("MMM yyyy", Locale.getDefault())
+                                            .format(Calendar.getInstance().apply {
+                                                set(Calendar.MONTH, selectedMonth)
+                                                set(Calendar.YEAR, selectedYear)
+                                            }.time),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Icon(
+                                        Icons.Filled.KeyboardArrowDown,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+
+                            DropdownMenu(
+                                expanded = showMonthPicker,
+                                onDismissRequest = { showMonthPicker = false }
+                            ) {
+                                monthOptions.forEach { (month, year) ->
+                                    val label = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+                                        .format(Calendar.getInstance().apply {
+                                            set(Calendar.MONTH, month)
+                                            set(Calendar.YEAR, year)
+                                        }.time)
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                label,
+                                                color = if (month == selectedMonth && year == selectedYear)
+                                                    MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.onSurface
+                                            )
+                                        },
+                                        onClick = {
+                                            selectedMonth = month
+                                            selectedYear = year
+                                            showMonthPicker = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
 
                 // ── Balance Hero Card ─────────────────────────────
                 item {
                     BalanceHeroCard(
-                        totalAmount = state.totalAmount,
-                        monthlyAmount = state.monthlyAmount,
-                        expenseCount = state.expenses.size,
+                        totalAmount = filteredExpenses.sumOf { it.amount },
+                        monthlyBudget = monthlyBudget,
+                        expenseCount = filteredExpenses.size,
+                        monthLabel = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+                            .format(Calendar.getInstance().apply {
+                                set(Calendar.MONTH, selectedMonth)
+                                set(Calendar.YEAR, selectedYear)
+                            }.time),
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                     )
                 }
@@ -144,19 +247,19 @@ fun DashboardScreen(
                     ) {
                         QuickStatCard(
                             label = "Expenses",
-                            value = "${state.expenses.size} items",
+                            value = "${filteredExpenses.size} items",
                             valueColor = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
                         )
                         QuickStatCard(
                             label = "Highest",
-                            value = formatAmountLocal(state.expenses.maxOfOrNull { it.amount } ?: 0.0),
+                            value = formatAmountLocal(filteredExpenses.maxOfOrNull { it.amount } ?: 0.0),
                             valueColor = MaterialTheme.colorScheme.error,
                             modifier = Modifier.weight(1f)
                         )
                         QuickStatCard(
                             label = "Categories",
-                            value = state.expenses.map { it.category }.distinct().size.toString(),
+                            value = filteredExpenses.map { it.category }.distinct().size.toString(),
                             valueColor = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f)
                         )
@@ -169,14 +272,14 @@ fun DashboardScreen(
                     InsightCard(
                         insightState = insightState,
                         onRefresh = {
-                            val categoryTotals = state.expenses
+                            val categoryTotals = filteredExpenses
                                 .groupBy { it.category }
                                 .mapValues { (_, expenses) ->
                                     expenses.sumOf { it.amount }
                                 }
                             viewModel.loadInsights(
                                 categoryTotals = categoryTotals,
-                                monthlyTotal = state.monthlyAmount
+                                monthlyTotal = filteredExpenses.sumOf { it.amount }
                             )
                         }
                     )
@@ -197,7 +300,7 @@ fun DashboardScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
                         )
-                        if (state.expenses.size > 5) {
+                        if (filteredExpenses.size > 5) {
                             TextButton(onClick = { /* future: see all */ }) {
                                 Text("See All")
                             }
@@ -208,12 +311,12 @@ fun DashboardScreen(
                 // ── Content ───────────────────────────────────────
                 if (state.isLoading) {
                     items(3) { ShimmerExpenseCard() }
-                } else if (state.expenses.isEmpty()) {
+                } else if (filteredExpenses.isEmpty()) {
                     item {
                         EmptyExpenseState(onAddClick = onNavigateToAdd)
                     }
                 } else {
-                    val sorted = state.expenses.sortedByDescending { it.date }
+                    val sorted = filteredExpenses.sortedByDescending { it.date }
                     items(
                         items = sorted,
                         key = { it.id }

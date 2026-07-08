@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -23,6 +24,7 @@ class UserPreferencesManager @Inject constructor(
 ) {
     companion object {
         private val DARK_MODE_KEY = booleanPreferencesKey("dark_mode")
+        private val MONTHLY_BUDGET_KEY = doublePreferencesKey("monthly_budget")
     }
 
     // Exposes dark mode as a Flow — UI observes this automatically
@@ -34,6 +36,15 @@ class UserPreferencesManager @Inject constructor(
     suspend fun setDarkMode(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[DARK_MODE_KEY] = enabled
+        }
+    }
+
+    val monthlyBudget: Flow<Double> = context.dataStore.data
+        .map { it[MONTHLY_BUDGET_KEY] ?: 0.0 }
+
+    suspend fun setMonthlyBudget(amount: Double) {
+        context.dataStore.edit {
+            it[MONTHLY_BUDGET_KEY] = amount
         }
     }
 }

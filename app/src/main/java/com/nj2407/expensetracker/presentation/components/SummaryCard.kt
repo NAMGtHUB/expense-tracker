@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,8 +31,9 @@ import java.util.*
 @Composable
 fun BalanceHeroCard(
     totalAmount: Double,
-    monthlyAmount: Double,
+    monthlyBudget: Double,
     expenseCount: Int,
+    monthLabel: String,
     modifier: Modifier = Modifier
 ) {
     val isDark = isSystemInDarkTheme()
@@ -49,10 +51,6 @@ fun BalanceHeroCard(
         }
     }
 
-    val currentMonthYear = remember {
-        SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date())
-    }
-
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -68,19 +66,19 @@ fun BalanceHeroCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Total Spent",
+                    text = "Monthly Spent",
                     style = MaterialTheme.typography.labelLarge,
                     color = Color.White.copy(alpha = 0.8f)
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
-                    text = currentMonthYear,
+                    text = monthLabel,
                     style = MaterialTheme.typography.labelMedium,
                     color = Color.White.copy(alpha = 0.7f)
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // AMOUNT (center)
             AnimatedCounter(
@@ -92,22 +90,57 @@ fun BalanceHeroCard(
                 color = Color.White,
                 prefix = "₹ "
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "lifetime spending",
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.6f)
-            )
+
+            if (monthlyBudget > 0) {
+                val progress = (totalAmount / monthlyBudget)
+                    .coerceIn(0.0, 1.0).toFloat()
+                val isOverBudget = totalAmount > monthlyBudget
+                val remaining = monthlyBudget - totalAmount
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                    color = if (isOverBudget) Color(0xFFFF5252)
+                    else Color.White.copy(alpha = 0.9f),
+                    trackColor = Color.White.copy(alpha = 0.25f)
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = if (isOverBudget)
+                            "Over by ₹${String.format("%.0f", -remaining)}"
+                        else
+                            "₹${String.format("%.0f", remaining)} left",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isOverBudget)
+                            Color(0xFFFF5252)
+                        else
+                            Color.White.copy(alpha = 0.8f),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = "${(progress * 100).toInt()}% used",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.7f)
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.weight(1f))
 
             // BOTTOM ROW
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.End
             ) {
-                StatChip(label = "This Month", value = formatAmountLocal(monthlyAmount))
-                StatChip(label = "Expenses", value = "$expenseCount items")
+                StatChip(label = "Month", value = monthLabel)
             }
         }
     }
@@ -187,9 +220,4 @@ fun SummaryCard(
             )
         }
     }
-}
-
-private fun formatAmountLocal(amount: Double): String {
-    val format = NumberFormat.getCurrencyInstance(Locale("en", "IN"))
-    return format.format(amount)
 }

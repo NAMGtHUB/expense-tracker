@@ -17,12 +17,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -32,6 +34,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -47,6 +50,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,7 +64,19 @@ fun SettingsScreen(
 
     val isDarkMode by viewModel.isDarkMode
         .collectAsStateWithLifecycle()
+    val monthlyBudget by viewModel.monthlyBudget
+        .collectAsStateWithLifecycle()
+
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showBudgetDialog by remember { mutableStateOf(false) }
+
+    var budgetInput by remember(monthlyBudget) {
+        mutableStateOf(
+            if (monthlyBudget > 0)
+                String.format("%.0f", monthlyBudget)
+            else ""
+        )
+    }
 
     // Logout confirmation dialog
     if (showLogoutDialog) {
@@ -93,6 +110,39 @@ fun SettingsScreen(
                 TextButton(
                     onClick = { showLogoutDialog = false }
                 ) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    // Budget Dialog
+    if (showBudgetDialog) {
+        AlertDialog(
+            onDismissRequest = { showBudgetDialog = false },
+            title = { Text("Set Monthly Budget") },
+            text = {
+                OutlinedTextField(
+                    value = budgetInput,
+                    onValueChange = { budgetInput = it },
+                    label = { Text("Amount (₹)") },
+                    prefix = { Text("₹") },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Done
+                    ),
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val amount = budgetInput.toDoubleOrNull() ?: 0.0
+                    viewModel.setMonthlyBudget(amount)
+                    showBudgetDialog = false
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showBudgetDialog = false }) {
                     Text("Cancel")
                 }
             }
@@ -154,14 +204,14 @@ fun SettingsScreen(
 
                     Column {
                         Text(
-                            text = viewModel.getCurrentUserEmail(),
+                            text = viewModel.getCurrentUserName(),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Personal Account",
+                            text = viewModel.getCurrentUserEmail(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                                 .copy(alpha = 0.7f)
@@ -183,6 +233,45 @@ fun SettingsScreen(
                     checked = isDarkMode,
                     onCheckedChange = { viewModel.toggleDarkMode(it) }
                 )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            SettingsCard {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Savings,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Monthly Budget", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            if (monthlyBudget > 0) "₹ ${String.format("%.0f", monthlyBudget)}"
+                            else "Not set",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    TextButton(onClick = { showBudgetDialog = true }) {
+                        Text("Edit", color = MaterialTheme.colorScheme.primary)
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))

@@ -7,7 +7,7 @@ import javax.inject.Inject
 class SignUpUseCase @Inject constructor(
     private val repository: AuthRepository
 ) {
-    suspend operator fun invoke(email: String, password: String): Result<FirebaseUser?> {
-        return repository.signUp(email, password)
+    suspend operator fun invoke(name: String, email: String, password: String): Result<FirebaseUser?> {
+        return repository.signUp(name, email, password)
     }
 }

@@ -39,10 +39,10 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun signUp(email: String, password: String) {
+    fun signUp(name: String, email: String, password: String) {
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading
-            val result = signUpUseCase(email.trim(), password.trim())
+            val result = signUpUseCase(name.trim(), email.trim(), password.trim())
             result.fold(
                 onSuccess = { user ->
                     user?.let { syncData(it.uid) } ?: run {

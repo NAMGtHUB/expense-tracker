@@ -2,6 +2,7 @@ package com.nj2407.expensetracker.data.remote.firebase
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.userProfileChangeRequest
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,10 +20,14 @@ class AuthService @Inject constructor(
         }
     }
 
-    suspend fun signUp(email: String, password: String): Result<FirebaseUser?> {
+    suspend fun signUp(name: String, email: String, password: String): Result<FirebaseUser?> {
         return try {
             val result = firebaseAuth.createUserWithEmailAndPassword(email, password).await()
-            Result.success(result.user)
+            val user = result.user
+            user?.updateProfile(userProfileChangeRequest {
+                displayName = name
+            })?.await()
+            Result.success(user)
         } catch (e: Exception) {
             Result.failure(e)
         }

@@ -26,9 +26,22 @@ class SettingsViewModel @Inject constructor(
             initialValue = false
         )
 
+    val monthlyBudget: StateFlow<Double> = preferencesManager.monthlyBudget
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = 0.0
+        )
+
     fun toggleDarkMode(enabled: Boolean) {
         viewModelScope.launch {
             preferencesManager.setDarkMode(enabled)
+        }
+    }
+
+    fun setMonthlyBudget(amount: Double) {
+        viewModelScope.launch {
+            preferencesManager.setMonthlyBudget(amount)
         }
     }
 
@@ -48,7 +61,21 @@ class SettingsViewModel @Inject constructor(
             .currentUser?.email ?: "Unknown"
     }
 
+    fun getCurrentUserName(): String {
+        return FirebaseAuth.getInstance()
+            .currentUser?.displayName ?: "User"
+    }
+
     fun getUserInitials(): String {
+        val name = getCurrentUserName()
+        if (name != "User" && name.isNotBlank()) {
+            val parts = name.split(" ").filter { it.isNotBlank() }
+            return if (parts.size >= 2) {
+                (parts[0].take(1) + parts[1].take(1)).uppercase()
+            } else {
+                name.take(2).uppercase()
+            }
+        }
         val email = getCurrentUserEmail()
         return if (email.length >= 2) {
             email.take(2).uppercase()

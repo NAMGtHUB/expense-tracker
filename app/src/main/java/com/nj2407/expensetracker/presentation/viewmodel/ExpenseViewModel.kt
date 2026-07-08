@@ -136,6 +136,10 @@ class ExpenseViewModel @Inject constructor(
         }
     }
 
+    fun getCurrentUserName(): String {
+        return FirebaseAuth.getInstance().currentUser?.displayName ?: "User"
+    }
+
     fun getCurrentUserId(): String {
         return FirebaseAuth.getInstance().currentUser?.uid ?: ""
     }

@@ -12,8 +12,8 @@ class AuthRepositoryImpl @Inject constructor(
         return authService.signIn(email, password)
     }
 
-    override suspend fun signUp(email: String, password: String): Result<FirebaseUser?> {
-        return authService.signUp(email, password)
+    override suspend fun signUp(name: String, email: String, password: String): Result<FirebaseUser?> {
+        return authService.signUp(name, email, password)
     }
 
     override fun signOut() {
